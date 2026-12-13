@@ -30,22 +30,22 @@ Status definitions: **PASS** = implemented and verified; **PARTIAL** = implement
 | RULE-07 | Cancellation only before event starts | Booking service | Post-start cancellation test | PASS |
 | RULE-08 | Cancellation restores seats and cannot repeat | Transactional booking service | Restoration and duplicate cancellation tests | PASS |
 | CONC-01 | Prevent concurrent overselling | Conditional atomic event-seat update | Sequential contention verified; PostgreSQL concurrent test pending | PARTIAL |
-| FE-01 | React SPA with HTML5, CSS3, Tailwind and React | `frontend/` | Source authored; dependencies unavailable | PARTIAL |
-| FE-02 | Registration and login forms | `frontend/src/pages/` | Source authored; tests not run | PARTIAL |
-| FE-03 | Upcoming events dashboard | `frontend/src/pages/EventsPage.jsx` | Source authored; build not run | PARTIAL |
-| FE-04 | Search and filters | `frontend/src/pages/EventsPage.jsx` | Source authored; build not run | PARTIAL |
-| FE-05 | Ticket quantity; disable sold-out/started events | `frontend/src/components/EventCard.jsx`, `EventsPage.jsx` | Component tests authored; not executed | PARTIAL |
-| FE-06 | My Bookings and cancellation | `frontend/src/pages/BookingsPage.jsx` | Source authored; not executed | PARTIAL |
-| FE-07 | Admin event CRUD and add seats | `frontend/src/pages/AdminPage.jsx` | Source authored; not executed | PARTIAL |
-| FE-08 | Responsive and usable UI | `frontend/src/index.css` | Responsive CSS authored; browser review pending | PARTIAL |
-| TDD-01 | Red-Green-Refactor evidence in commit history | `backend/tests/`, Git history | Behavioral RED observed for events/bookings; no commits yet | PARTIAL |
+| FE-01 | React SPA with HTML5, CSS3, Tailwind and React | `frontend/` | Frontend test report records six passing tests; production build recorded successful | PASS |
+| FE-02 | Registration and login forms | `frontend/src/pages/` | Frontend tests and manual workflow verification recorded | PASS |
+| FE-03 | Upcoming events dashboard | `frontend/src/pages/EventsPage.jsx` | Frontend tests/build and manual workflow verification recorded | PASS |
+| FE-04 | Search and filters | `frontend/src/pages/EventsPage.jsx` | Source authored; detailed browser filter verification not separately recorded | PARTIAL |
+| FE-05 | Ticket quantity; disable sold-out/started events | `frontend/src/components/EventCard.jsx`, `EventsPage.jsx` | Component tests and frontend test report | PASS |
+| FE-06 | My Bookings and cancellation | `frontend/src/pages/BookingsPage.jsx` | Frontend tests and manual booking/cancellation workflow recorded | PASS |
+| FE-07 | Admin event CRUD and add seats | `frontend/src/pages/AdminPage.jsx` | Frontend tests/build and manual admin event creation recorded | PASS |
+| FE-08 | Responsive and usable UI | `frontend/src/index.css` | Responsive CSS authored; comprehensive browser review not separately recorded | PARTIAL |
+| TDD-01 | Red-Green-Refactor evidence in development | `backend/tests/`, `frontend/src/`, `docs/tdd-evidence.md` | Developer retrospectively confirms test-first workflow and initial Events/signup/database failures. Final test reports record 33 backend and 6 frontend passes. Original Red logs were not retained for signup/database, and complete per-feature Red-Green-Refactor history is not independently recoverable from Git. | PARTIAL |
 | CODE-01 | Clean, documented, maintainable code | Backend/frontend source and docs | Initial architecture and implementation review; full review pending | PARTIAL |
-| GIT-01 | New repository; first commit after assessment receipt | Repository root | New Git repository initialized; author identity missing and no commits | BLOCKED |
-| AI-01 | AI co-author trailer on AI-assisted commits | Git commit messages | No commits yet; actual co-author identity not configured | BLOCKED |
+| GIT-01 | New repository; first commit after assessment receipt | Repository root | Repository contains multiple commits; review the actual history and do not rewrite it to simulate earlier TDD stages | PASS |
+| AI-01 | AI co-author trailer on AI-assisted commits | Git commit messages | Several AI-assisted commits have trailers; verify the correct identity for any future AI-assisted commit | PARTIAL |
 | AI-02 | README `My AI Usage` section | `README.md` | Section exists and discloses AI assistance | PASS |
 | AI-03 | Complete original AI chat history in `prompts/` | `prompts/` | Master prompt preserved; complete session exports unavailable | BLOCKED |
 | DOC-01 | Project overview and local setup instructions | `README.md` | Instructions authored; clean-machine setup not followed | PARTIAL |
-| DOC-02 | Screenshots of final application | `screenshots/` | No screenshots captured | BLOCKED |
-| DOC-03 | Actual test report | `reports/test-report.md` | Backend results and frontend blockers recorded | PARTIAL |
-| SUB-01 | Public Git repository or verified Git bundle | Repository/bundle | No commits or submission bundle yet | BLOCKED |
+| DOC-02 | Screenshots of final application | `screenshots/` | Screenshot PDF exists; developer reports manually checking it | PARTIAL |
+| DOC-03 | Actual test report | `reports/test-report.md` | Backend and frontend results recorded; not freshly rerun during this review | PARTIAL |
+| SUB-01 | Public Git repository or verified Git bundle | Repository/bundle | Public repository is available; final submission packaging still needs review | PARTIAL |
 | SUB-02 | Optional deployed application | Deployment platform | Not attempted; optional | BLOCKED / OPTIONAL |
