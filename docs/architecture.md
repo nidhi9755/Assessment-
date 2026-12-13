@@ -1,65 +1,94 @@
-# Event Ticket Booking System — Architecture
+# Gather — System Architecture
 
-## 1. Goals and constraints
+## 1. Purpose and technology
 
-Implement the Incubyte TDD Kata as a full-stack single-page application. The assessment PDF is the source of truth. The selected implementation stack is React + JavaScript + Tailwind CSS, Python + FastAPI, SQLAlchemy + Alembic, and PostgreSQL for the target deployment database.
+Gather is a full-stack event discovery and ticket-booking application for the Incubyte assessment.
 
-The current execution environment has Python 3.13, Node.js 22, npm 10, Git, FastAPI, SQLAlchemy, Alembic, pytest, HTTPX, and SQLite support. PostgreSQL binaries/drivers are not currently available and outbound package access is failing. SQLite may be used only for local test/development fallback if clearly documented; it does not satisfy the chosen PostgreSQL target by itself.
+- **Frontend:** React 18, JavaScript, Vite, React Router, Tailwind CSS, HTML5 and CSS3.
+- **Backend:** Python, FastAPI and Pydantic.
+- **Persistence:** SQLAlchemy ORM and Alembic migrations. PostgreSQL is used by the CI integration job; SQLite is used by isolated backend tests and can be used as a local file-backed fallback.
+- **Authentication:** Argon2 password hashing and expiring JWT bearer tokens.
+- **Testing:** Pytest/FastAPI TestClient, Vitest and React Testing Library.
 
 ## 2. High-level architecture
 
-- React SPA: pages, reusable UI components, route guards, auth state, and API client.
-- FastAPI: versioned REST endpoints, request/response validation, dependency injection, and OpenAPI docs.
-- Service layer: event, booking, cancellation, and authorization business workflows.
-- Persistence: SQLAlchemy models and repositories, Alembic migrations, PostgreSQL target.
-- Tests: pytest + FastAPI TestClient for backend; React Testing Library + Vitest for frontend.
+- React SPA renders authentication, event discovery, booking history and administrator pages.
+- A centralized frontend API client sends JSON requests and bearer tokens to FastAPI.
+- FastAPI routers validate request payloads and enforce authentication/authorization dependencies.
+- Service functions own authentication and booking business workflows.
+- SQLAlchemy models represent users, events and bookings; Alembic owns schema migrations.
+- GitHub Actions verifies backend tests, PostgreSQL migration/integration tests, frontend tests and the production build.
 
 ## 3. Backend boundaries
 
-- `app/api`: route handlers for auth, events, and bookings.
-- `app/core`: settings, security, token handling, and shared errors.
-- `app/db`: engine, session, and database base configuration.
-- `app/models`: user, event, and booking persistence models.
-- `app/schemas`: Pydantic request and response schemas.
-- `app/services`: business workflows and transaction boundaries.
-- `tests`: unit and integration tests organized by domain.
+- `backend/app/api/`: authentication, event and booking route handlers.
+- `backend/app/core/`: JWT/password security and authenticated-user dependencies.
+- `backend/app/db/`: SQLAlchemy engine/session/base and UTC datetime type.
+- `backend/app/services/`: user registration/login and booking/cancellation transaction logic.
+- `backend/app/models.py`: User, Event and Booking models.
+- `backend/app/schemas.py`: Pydantic request and response schemas.
+- `backend/alembic/`: migration environment and schema revisions.
+- `backend/tests/`: SQLite-backed API tests and PostgreSQL-specific integration tests.
 
 ## 4. Frontend boundaries
 
-- `src/pages`: login, registration, event dashboard, bookings, and admin pages.
-- `src/components`: shared layout, event cards, forms, dialogs, and status UI.
-- `src/services`: typed-by-convention API client and endpoint functions.
-- `src/auth`: authentication state and protected-route behavior.
-- `src/routes`: application route configuration.
+- `frontend/src/pages/`: login, registration, event discovery, bookings and administrator workspace.
+- `frontend/src/components/`: shared app shell, event card and protected-route handling.
+- `frontend/src/auth/`: authentication context, token persistence and current-user loading.
+- `frontend/src/api/`: centralized API request helpers and endpoint wrappers.
+- `frontend/src/test/`: Vitest setup.
 
-## 5. Data model (initial)
+The admin page supports creating events, editing event code/name/venue/category/date-time/price, adding seats, and deleting eligible events. The event list shown in the admin workspace is the upcoming-event list returned by the current API.
 
-- User: id, email (unique), password_hash, role, created_at.
-- Event: id, event_code (unique), name, venue, category, starts_at (timezone-aware), ticket_price, available_seats, created_at, updated_at.
-- Booking: id, user_id, event_id, tickets, unit_price_at_booking, total_price, booked_at, status.
+## 5. Data model
 
-Foreign keys and database uniqueness/check constraints will enforce invariants where supported. Monetary values will use fixed-precision decimal types, not binary floating point.
+- **User:** integer ID, unique email, password hash, role and creation timestamp.
+- **Event:** integer ID, unique event code, name, venue, category, timezone-aware start time, fixed-precision ticket price, available seat count, creation and update timestamps.
+- **Booking:** integer ID, user/event foreign keys, whole-number ticket quantity, purchase-time unit price, total price, booking timestamp and status.
 
-## 6. Booking correctness and concurrency
+Database constraints enforce unique user emails and event codes, positive event prices, non-negative seat inventory, positive booking quantity and non-negative booking totals. Foreign keys restrict deletion where booking history exists.
 
-Booking and cancellation are transactional operations. The implementation must prevent overselling under concurrent requests using an atomic conditional seat update or an appropriate row lock/transaction strategy supported by the selected database. A booking is created only if the event is in the future and sufficient seats remain. The booking snapshots the unit ticket price and total at booking time. Cancellation verifies ownership and event start time, transitions only `confirmed` to `cancelled`, and restores seats exactly once in the same transaction.
+## 6. Booking and cancellation transaction boundaries
+
+### Booking
+
+1. The service performs a conditional SQL update that decrements seats only when the event exists, has not started and has enough seats.
+2. If no row is updated, the service distinguishes a missing event, a past event and insufficient seats.
+3. The service records the booking and purchase-time price in the same transaction.
+4. Any exception rolls back the transaction.
+
+### Cancellation
+
+1. The service loads the booking and checks existence, ownership, event start time and confirmed status.
+2. A conditional update transitions only a confirmed booking to cancelled.
+3. The event seat count is restored in the same transaction.
+4. Any exception rolls back both changes.
+
+The CI PostgreSQL integration suite tests two simultaneous attempts for the final seat and injects a failure during seat restoration to verify rollback.
 
 ## 7. Authentication and authorization
 
-Passwords are stored only as secure hashes. Login issues expiring JWT access tokens. Protected routes validate token signature and expiry. Admin-only event mutations and seat additions enforce role authorization on the backend; frontend visibility is not a security boundary.
+- Passwords are stored as Argon2 hashes.
+- Login returns a signed JWT with an expiry.
+- Protected requests validate the JWT and load the user from the database.
+- Admin route dependencies check the database-backed user role.
+- Public registration always assigns the regular-user role.
+- Administrator provisioning is performed through an environment-driven script, not a public role-selection field.
 
-## 8. Ambiguities and explicit assumptions
+## 8. Configuration and security assumptions
 
-- The PDF specifies event search by name, venue, category, date range, and price range; endpoint query parameter names and exact matching semantics are implementation decisions and will be documented in the API.
-- The PDF does not prescribe registration role assignment. Public registration will create regular users; an administrator will be provisioned through a documented secure setup mechanism, not a public role field.
-- The PDF does not prescribe timezone policy. Store timezone-aware timestamps as UTC using a SQLAlchemy UTC type decorator; normalize incoming ISO-8601 timestamps with offsets before persistence and compare instants consistently.
-- The PDF does not prescribe deletion behavior for events with bookings. Prefer preventing destructive deletion when confirmed bookings exist and return a clear conflict response, unless a different behavior is required by evaluation.
-- The PDF does not prescribe whether a user can cancel after a booking but before the event starts; it explicitly permits cancellation before the event starts, so that rule will be followed.
+- `DATABASE_URL`, `JWT_SECRET`, `ACCESS_TOKEN_MINUTES`, `APP_ENV` and `CORS_ORIGINS` are environment-configurable.
+- `.env` files are ignored by Git; only placeholder examples are committed.
+- The default JWT secret is for local development only; production mode rejects that default.
+- CORS uses an explicit configured origin list.
+- Browser access tokens are currently stored in localStorage. This is a known XSS exposure trade-off and should be reconsidered for a production deployment.
+- Rate limiting, a CSP/security-header policy and external vulnerability scanning are not currently part of the verified implementation.
 
-## 9. Quality gates
+## 9. Important assumptions and limitations
 
-- Tests are written and observed failing before implementing each meaningful backend behavior.
-- Refactors are followed by regression tests.
-- No test result, coverage number, commit, deployment, or screenshot is reported unless actually produced and verified.
-- Every AI-assisted commit must include the co-author trailer required by the assessment, using an actual valid tool identity.
-- Prompt history must preserve original conversations. This workspace cannot manufacture missing exports; any unavailable export will be disclosed rather than reconstructed as an original.
+- Public registration creates regular users; administrators are provisioned out of band.
+- Event timestamps must include timezone offsets and are normalized to UTC.
+- Events with booking records cannot be deleted; the API returns a conflict to preserve booking history.
+- The assessment does not prescribe an event-deletion policy when bookings exist; preventing deletion is the documented assumption.
+- The CI workflow verifies automated tests and a production frontend build. A full real-browser end-to-end journey and deployment have not been independently verified.
+- The historical repository does not preserve a complete Red-Green-Refactor commit sequence for every feature. The developer's retrospective statement and the newly captured admin-edit Red-Green cycle are documented separately.

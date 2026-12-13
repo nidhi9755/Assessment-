@@ -1,73 +1,79 @@
-# Gather - Event Ticket Booking System
+# Gather — Event Ticket Booking System
 
-A full-stack event discovery and ticket-booking application built for the Incubyte TDD assessment. The assessment PDF is the source of truth; the requirement map is in [`docs/requirement-traceability.md`](docs/requirement-traceability.md), and the architecture/assumptions are in [`docs/architecture.md`](docs/architecture.md).
+A full-stack event discovery and ticket-booking application built for the Incubyte TDD assessment. The assessment requirements are mapped in [`docs/requirement-traceability.md`](docs/requirement-traceability.md); the system design is in [`docs/architecture.md`](docs/architecture.md).
 
-> **Current status:** Backend authentication, event management, booking, and cancellation are implemented. Backend tests: 33 passed (1 warning) on SQLite. Frontend: 6 tests passed and production build succeeded. PostgreSQL 17 connectivity, initial Alembic migration, and expected tables were verified. Manual registration, login, admin event creation, booking, booking history, cancellation, and seat restoration were exercised. A true concurrent PostgreSQL integration test remains outstanding. Verification screenshots are available in `screenshots/`. The original AI conversation export and final Git submission remain pending. See [`reports/test-report.md`](reports/test-report.md).
+> **Verification snapshot (13 Dec 2026):** GitHub Actions is green for 33 backend tests, 2 PostgreSQL integration tests (simultaneous last-seat booking and cancellation rollback), 7 frontend tests, and the frontend production build. The workflow also applies the Alembic migration to PostgreSQL 16. This verifies automated checks, not a complete real-browser end-to-end journey or production deployment. See [the successful CI run](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843) and [`reports/test-report.md`](reports/test-report.md).
 
 ## Features
 
 - Email/password registration and login with Argon2 password hashing and expiring JWT access tokens.
-- Regular-user and administrator authorization.
-- Admin event creation, updates, deletion, and seat additions.
+- Regular-user and administrator authorization; public registration always creates a regular user.
+- Admin event creation, full event-detail editing, deletion, and seat additions.
 - Upcoming event listing and search by name, venue, category, date range, and price range.
-- Ticket booking with quantity validation, atomic seat allocation, and price snapshots.
+- Ticket booking with whole-number quantity validation, conditional atomic seat allocation, and purchase-time price snapshots.
 - User-specific booking history and cancellation with seat restoration.
-- React SPA with authentication, event discovery, filters, ticket booking, booking history, and admin workspace.
+- React SPA with authentication, event discovery, filters, booking, booking history, and an admin workspace.
 
 ## Technology
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, JavaScript, React Router, HTML5, CSS3, Tailwind CSS |
-| Backend | Python 3.13, FastAPI, Pydantic |
-| Persistence | SQLAlchemy 2, Alembic, PostgreSQL target |
+| Frontend | React 18, JavaScript, React Router, HTML5, CSS3, Tailwind CSS, Vite |
+| Backend | Python, FastAPI, Pydantic |
+| Persistence | SQLAlchemy 2, Alembic, PostgreSQL (CI/integration), SQLite (isolated backend tests) |
 | Authentication | Argon2 password hashing, PyJWT |
 | Backend tests | Pytest, FastAPI TestClient, HTTPX |
 | Frontend tests | Vitest, React Testing Library |
+| CI | GitHub Actions |
 
 ## Repository layout
 
 ```text
+.github/workflows/ci.yml
 backend/
   app/
     api/                 # Auth, events, bookings endpoints
     core/                # JWT, password hashing, auth dependencies
-    db/                  # SQLAlchemy engine and session dependency
-    services/            # Auth and booking business workflows
+    db/                  # SQLAlchemy engine, sessions, UTC datetime type
+    services/            # Authentication and booking workflows
     models.py            # User, Event, Booking models
     schemas.py           # Pydantic request/response schemas
-    main.py              # FastAPI application
+    scripts_create_admin.py
   alembic/               # Database migration environment and versions
-  tests/                 # Backend integration tests
-  .env.example
+  tests/                 # SQLite-backed backend tests and PostgreSQL integration tests
   requirements.txt
 frontend/
   src/
-    api/                 # Backend API client
+    api/                 # Centralized API client and tests
     auth/                # Authentication state
     components/          # Shared UI and route protection
     pages/               # Login, registration, events, bookings, admin
-    test/                # Frontend test setup
   package.json
-  vite.config.js
-  tailwind.config.js
-  postcss.config.js
+  package-lock.json
 docs/
   architecture.md
   requirement-traceability.md
+  submission-evidence-register.md
+  submission-readiness-review.md
+  tdd-evidence.md
 prompts/
   README.md
-  user-provided-master-prompt.md
+  *.pdf                 # Supporting documents; not original conversation exports
 reports/
   test-report.md
+  final_gap_analysis.md
+  security-review.md
 screenshots/
+  gather_verification_screenshots.pdf
+test-report-backend.xml
+test-report-frontend.xml
 ```
 
 ## Prerequisites
 
-- Python 3.11+ (developed/tested here on Python 3.13.5).
-- Node.js 20+ and npm (developed here on Node 22.16.0/npm 10.9.2).
-- PostgreSQL 15+ for the intended persistent database deployment.
+- Python 3.12+ (CI uses Python 3.12).
+- Node.js 22+ and npm.
+- PostgreSQL 16+ for PostgreSQL migration and integration checks.
 - Git.
 
 ## Backend setup
@@ -82,7 +88,9 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Create `backend/.env` from `.env.example` and configure a real PostgreSQL database and a long random JWT secret. The `.env` file is ignored by Git and must never be committed. Export the variables in your shell or use your preferred environment loader. Example (macOS/Linux):
+Create `backend/.env` from `.env.example`, or export the variables in your shell. Use a real PostgreSQL database and a long random JWT secret; never commit the real `.env` file.
+
+Example (macOS/Linux):
 
 ```bash
 export DATABASE_URL='postgresql+psycopg://event_user:YOUR_PASSWORD@localhost:5432/event_tickets'
@@ -91,13 +99,13 @@ export APP_ENV=development
 export CORS_ORIGINS='http://localhost:5173'
 ```
 
-Create the database and database user in PostgreSQL, then apply migrations:
+Create the database and database user, then apply migrations from the `backend/` directory:
 
 ```bash
 alembic upgrade head
 ```
 
-Provision an administrator securely. This script reads credentials from environment variables and does not expose a public admin-registration endpoint:
+Provision an administrator securely. The script reads credentials from environment variables and there is no public admin-registration endpoint:
 
 ```bash
 export ADMIN_EMAIL='admin@example.com'
@@ -111,7 +119,9 @@ Start the API:
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API documentation is available at `http://127.0.0.1:8000/docs`; health check at `/health`.
+OpenAPI documentation is available at `http://127.0.0.1:8000/docs`; the health check is `http://127.0.0.1:8000/health`.
+
+For isolated backend tests, the test fixture uses an in-memory SQLite database. The application default outside tests is a file-backed SQLite database unless `DATABASE_URL` is configured. PostgreSQL migration and integration checks run separately in CI; SQLite results are not presented as PostgreSQL results.
 
 ## Frontend setup
 
@@ -119,7 +129,7 @@ In a second terminal, from the repository root:
 
 ```bash
 cd frontend
-npm install
+npm ci
 ```
 
 Optionally create `frontend/.env`:
@@ -136,17 +146,24 @@ npm run dev
 
 The Vite app runs at `http://localhost:5173`. The backend CORS allowlist must include that origin.
 
-## Test commands
+## Tests and CI
 
-Backend:
+Run backend tests:
 
 ```bash
 cd backend
-PYTHONPATH=. pytest -q
-PYTHONPATH=. pytest --cov=app --cov-report=term-missing
+PYTHONPATH=. python -m pytest -q
 ```
 
-Frontend (after dependencies are installed):
+Run PostgreSQL migration and integration checks after setting `DATABASE_URL` and `TEST_POSTGRES_URL` to a test PostgreSQL database:
+
+```bash
+cd backend
+alembic upgrade head
+PYTHONPATH=. python -m pytest -q tests/test_postgres_integration.py
+```
+
+Run frontend tests and build:
 
 ```bash
 cd frontend
@@ -154,7 +171,7 @@ npm test
 npm run build
 ```
 
-Backend tests (33 passed, 1 warning) and frontend tests (6 passed) have been executed. The frontend production build also completed successfully. PostgreSQL connectivity and initial migration were verified separately. A concurrent PostgreSQL integration test remains outstanding.
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs all three verification jobs: backend tests, PostgreSQL migration/concurrency/rollback tests, and frontend tests/build. The latest successful run is [CI #49109575843](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843).
 
 ## API overview
 
@@ -173,37 +190,37 @@ Backend tests (33 passed, 1 warning) and frontend tests (6 passed) have been exe
 | GET | `/api/bookings/me` | Authenticated user |
 | POST | `/api/bookings/{id}/cancel` | Booking owner |
 
-Search query parameters: `name`, `venue`, `category`, `start_date`, `end_date`, `min_price`, and `max_price`. Date/time inputs must include an ISO-8601 timezone offset.
+Search parameters: `name`, `venue`, `category`, `start_date`, `end_date`, `min_price`, and `max_price`. Date/time filters must include an ISO-8601 timezone offset.
 
 ## Booking correctness
 
-Seat allocation uses a single conditional SQL `UPDATE` requiring the event to be in the future and the available seat count to cover the requested quantity. The booking row is written in the same transaction. Cancellation conditionally changes a confirmed booking to cancelled and restores its seats in the same transaction. The booking stores the unit price and total at purchase time. The current tests cover the rules and sequential last-seat contention; a true concurrent PostgreSQL integration test is still required before production readiness.
+Booking uses one conditional SQL `UPDATE` that checks the event is in the future and that enough seats remain. The booking row is created in the same transaction. Cancellation conditionally transitions a confirmed booking and restores seats in the same transaction. The PostgreSQL integration tests verify simultaneous attempts for the last seat and verify that a simulated seat-restoration failure rolls back both the booking status and seat count.
+
+## Screenshots
+
+The repository includes [`screenshots/gather_verification_screenshots.pdf`](screenshots/gather_verification_screenshots.pdf). The developer reports having manually checked this PDF. The screenshot file is not a substitute for a live browser end-to-end test.
 
 ## My AI Usage
 
-ChatGPT was used as an AI development assistant for assessment analysis, architecture planning, backend test design, implementation drafts, frontend scaffolding, and debugging. The implementation was verified with 33 passing backend tests (1 warning), 6 passing frontend tests, and a successful frontend production build. Python modules were compiled, PostgreSQL 17 connectivity and the initial Alembic migration were verified, and the expected database tables were inspected. Manual registration, login, admin event creation, booking, booking history, cancellation, and seat restoration workflows were exercised. A true concurrent PostgreSQL integration test remains outstanding.
+ChatGPT was used as an AI development assistant for assessment analysis, architecture and implementation planning, test design, code drafts, frontend scaffolding, debugging, and documentation. The submitting developer reviewed the generated suggestions, made project decisions, and is responsible for understanding and validating the submitted code. Automated verification is recorded in GitHub Actions; manual screenshots/workflows are separately identified in the documentation. The project should not be represented as wholly independently authored.
 
-AI suggestions and generated code must be reviewed by the submitting developer. The developer should be able to explain the data model, JWT flow, role checks, transaction boundaries, atomic seat update, cancellation transition, and frontend API integration during the interview. This project should not be represented as wholly independently authored. Any additional AI use must be added to the original prompt exports and the corresponding Git commit must use the assessment's required AI co-author trailer with a verified identity.
+The assessment's original AI conversation-export requirement is **not included in this repository at the user's direction for this submission**. The supporting PDFs in `prompts/` are not original conversation exports and are not presented as such.
 
-## Assumptions and limitations
+## Known limitations and submission notes
 
-- Public registration always creates a regular `user`; admin role is provisioned out-of-band.
-- Event timestamps must include a timezone offset and are compared as instants.
-- An event with any booking record cannot be deleted; the API returns HTTP 409. This avoids losing booking history.
-- The assessment permits persistent databases generally, while the chosen master prompt selects PostgreSQL. The automated backend tests use SQLite. PostgreSQL 17 connectivity, migration, and table creation have been verified separately; automated PostgreSQL integration and concurrent booking verification remain outstanding.
-- The assessment does not define an event deletion policy for existing bookings; preventing deletion is the documented assumption.
-- Frontend dependencies were installed, 6 frontend tests passed, and the production build succeeded. Manual workflow verification screenshots are available in the screenshots folder.
-- Complete ChatGPT conversation exports cannot be fabricated by this workspace. Add original, unedited exports for every assessment session to `prompts/` before submission.
-- The repository contains multiple commits. However, the available commit history does not by itself demonstrate a complete test-first Red-Green-Refactor sequence. Do not claim historical TDD evidence that cannot be supported by the actual commits and tests. Any further development should use genuine incremental commits, with the assessment-required AI co-author trailer on AI-assisted commits. Do not backdate or rewrite history.
+- Automated tests and the frontend build pass in CI, but a full browser-driven customer/admin end-to-end journey and responsive-device matrix have not been independently run in this review.
+- The frontend test suite is focused (API client, event card, and admin event editing); it does not replace comprehensive tests for every page and workflow.
+- Test coverage percentage and external dependency-vulnerability scanning have not been measured.
+- Security review is static/source-based; no external penetration test or production deployment audit has been performed. See [`reports/security-review.md`](reports/security-review.md).
+- Historical Red-stage terminal outputs for signup and initial database connectivity were not retained. The repository contains a retrospective TDD record and a new, genuine Red-Green cycle for full admin event editing; it does not reconstruct every historical feature cycle. See [`docs/tdd-evidence.md`](docs/tdd-evidence.md).
+- Some earlier AI-assisted documentation commits do not contain the assessment-required AI co-author trailer. New AI-assisted commits in the current completion work include the trailer; existing history has not been rewritten.
+- The original AI conversation export is intentionally omitted at the user's direction, although it is an assessment deliverable.
+- The exact assessment-receipt timestamp was not available during this review, so the first-commit-after-receipt condition has not been independently reconciled.
 
-## Submission checklist
+## Submission links
 
-- [ ] Install and verify PostgreSQL driver and PostgreSQL integration.
-- [ ] Install frontend dependencies; run frontend tests and production build.
-- [ ] Run end-to-end booking/cancellation tests against PostgreSQL, including concurrent requests.
-- [ ] Review all code and ensure the developer can explain it.
-- [ ] Capture actual application screenshots in `screenshots/`.
-- [ ] Add complete original AI conversation exports to `prompts/`.
-- [ ] Review the existing Git history and add genuine incremental commits for any further work; do not present later commits as proof of historical TDD.
-- [ ] Reconcile every item in `docs/requirement-traceability.md` with actual evidence.
-- [ ] Verify public repository link or Git bundle before submission.
+- Public repository: https://github.com/nidhi9755/Assessment-
+- Latest successful CI: https://github.com/nidhi9755/Assessment-/actions/runs/49109575843
+- Final gap analysis: [`reports/final_gap_analysis.md`](reports/final_gap_analysis.md)
+- Security review: [`reports/security-review.md`](reports/security-review.md)
+- Requirement traceability: [`docs/requirement-traceability.md`](docs/requirement-traceability.md)
