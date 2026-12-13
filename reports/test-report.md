@@ -2,7 +2,7 @@
 
 Report date: 2026-12-13  
 Repository: `nidhi9755/Assessment-`  
-Latest successful workflow: [GitHub Actions run #49111065789](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
+Latest successful workflow: [GitHub Actions run #49111893331](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
 
 ## Latest CI verification
 
@@ -14,7 +14,7 @@ Latest successful workflow: [GitHub Actions run #49111065789](https://github.com
 | Frontend | `npm ci`, then `npm test` on Node 22 | 9 passed (4 test files) |
 | Frontend production build | `npm run build` | Passed |
 
-The PostgreSQL integration tests verify simultaneous requests for the last available seat and transaction rollback when seat restoration fails during cancellation. The full workflow completed successfully on commit `893d18ae95b1ae74dfa0da23acad1cfc91c4c860`.
+The PostgreSQL integration tests verify simultaneous requests for the last available seat and transaction rollback when seat restoration fails during cancellation. The latest workflow is [CI run #49111893331](https://github.com/nidhi9755/Assessment-/actions/runs/49111893331); it verifies the current frontend dependency lock and CI configuration.
 
 ## Historical local test reports
 
@@ -39,7 +39,7 @@ The PostgreSQL integration tests verify simultaneous requests for the last avail
 
 - Test coverage percentage has not been measured.
 - The source-based security review is in `reports/security-review.md`.
-- `npm ci` reported 9 dependency advisories (2 moderate, 5 high, 2 critical). The detailed advisory list and remediation have not yet been completed. Dynamic application security testing and penetration testing have not been performed.
+- The production-only audit (`npm audit --omit=dev`) reports 0 advisories. The complete development dependency tree still reports 6 advisories (3 moderate, 1 high, 2 critical); these are not included in the production-only audit and remain a developer-tooling hardening item. Dynamic application security testing and penetration testing have not been performed.
 
 ## TDD evidence
 
