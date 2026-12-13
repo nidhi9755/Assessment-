@@ -30,8 +30,9 @@ Status definitions: **PASS** = implemented and verified; **PARTIAL** = implement
 | RULE-05 | Booking stores user, event, quantity, total, time, status | Booking model/service | Persisted booking assertions | PASS |
 | RULE-06 | Price uses purchase-time ticket price | Booking snapshot fields | Price snapshot test | PASS |
 | RULE-07 | Cancellation only before event starts | Cancellation service | Post-start cancellation test | PASS |
-| RULE-08 | Cancellation restores seats once | Conditional state transition and transaction | Cancellation tests and PostgreSQL rollback integration | PASS |
+| RULE-08 | Cancellation restores seats once | Conditional state transition and transaction | PostgreSQL concurrent-cancellation and rollback tests | PASS |
 | CONC-01 | Prevent concurrent overselling | Conditional atomic seat update | PostgreSQL simultaneous last-seat test | PASS (targeted integration) |
+| CONC-02 | Prevent double seat restoration on concurrent cancellation | Conditional booking-state transition | PostgreSQL simultaneous-cancellation integration test | PASS (targeted integration) |
 | FE-01 | React SPA using HTML5/CSS3/Tailwind/React | React/Vite/Tailwind app | 9 frontend tests (including full route-level customer/admin journeys) and production build pass | PASS (build/test); PARTIAL (E2E) |
 | FE-02 | Registration and login forms | Login/Register pages and auth context | Customer route-level integration test covers registration and login with mocked API responses | PASS (route integration); PARTIAL (real-browser/backend E2E) |
 | FE-03 | Upcoming events dashboard | Events page and EventCard | Customer route-level integration test verifies event discovery/rendering; EventCard tests | PASS (route/component integration); PARTIAL (real-browser E2E) |
@@ -55,11 +56,12 @@ Status definitions: **PASS** = implemented and verified; **PARTIAL** = implement
 
 ## Latest CI evidence
 
-https://github.com/nidhi9755/Assessment-/actions/runs/49111893331
+https://github.com/nidhi9755/Assessment-/actions/runs/49112465701
 
 - 33 backend tests passed.
-- PostgreSQL migration and 2 integration tests passed.
+- PostgreSQL migration and all 3 integration tests passed (last-seat booking, simultaneous cancellation, and rollback).
 - 9 frontend tests passed, including customer and admin route-level integration journeys (API mocked).
 - Frontend production build passed.
+- Production-only dependency audit reported 0 advisories.
 
 See `docs/tdd-evidence.md`, `reports/security-review.md` and `reports/final_gap_analysis.md` for detailed qualifications.
