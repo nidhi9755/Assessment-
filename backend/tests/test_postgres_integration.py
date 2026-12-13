@@ -12,6 +12,7 @@ from sqlalchemy.orm import sessionmaker
 from app.db import Base
 from app.models import Booking, Event, User
 from app.services.bookings import (
+    BookingStateError,
     InsufficientSeatsError,
     book_tickets,
     cancel_booking,
@@ -83,6 +84,38 @@ def test_simultaneous_last_seat_bookings_never_oversell(postgres_sessions):
         assert event.available_seats == 0
         assert event.available_seats >= 0
         assert confirmed == 1
+
+
+def test_simultaneous_cancellations_restore_seats_only_once(postgres_sessions):
+    event_id, user_ids = seed_event_and_users(postgres_sessions, seats=5)
+    user_id = user_ids[0]
+
+    with postgres_sessions() as db:
+        booking = book_tickets(db, event_id=event_id, user_id=user_id, tickets=2)
+        booking_id = booking.id
+
+    barrier = Barrier(2)
+
+    def attempt_cancel():
+        with postgres_sessions() as db:
+            barrier.wait(timeout=10)
+            try:
+                cancel_booking(db, booking_id=booking_id, user_id=user_id)
+                return "cancelled"
+            except BookingStateError:
+                return "already_cancelled"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _: attempt_cancel(), range(2)))
+
+    assert results.count("cancelled") == 1
+    assert results.count("already_cancelled") == 1
+
+    with postgres_sessions() as db:
+        booking = db.get(Booking, booking_id)
+        event = db.get(Event, event_id)
+        assert booking.status == "cancelled"
+        assert event.available_seats == 5
 
 
 def test_cancellation_rolls_back_status_and_seats_when_seat_restore_fails(
