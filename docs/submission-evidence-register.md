@@ -13,7 +13,7 @@ Purpose: Index the available assessment evidence and clearly identify exceptions
 | Project explanation | README, architecture and traceability docs | Present | Updated during final review |
 | Backend tests | GitHub Actions backend job | Passed | 33 tests |
 | PostgreSQL migration | GitHub Actions PostgreSQL job | Passed | PostgreSQL 16, Alembic upgrade from fresh service DB |
-| PostgreSQL concurrency | `backend/tests/test_postgres_integration.py` | Passed | Simultaneous last-seat booking |
+| PostgreSQL concurrency | `backend/tests/test_postgres_integration.py` | Passed | Simultaneous last-seat booking and simultaneous cancellation; cancellation restores seats only once |
 | Cancellation rollback | PostgreSQL failure-injection test | Passed | Confirms status and seat count roll back together |
 | Frontend tests/build | GitHub Actions frontend job | Passed | 9 tests and production build; includes customer and admin route-level journeys with mocked API; production-only dependency audit clean |
 | Admin event editing | `AdminPage.jsx` and `AdminPage.test.jsx` | Passed | Full event fields; test-first Red-Green cycle linked in TDD evidence |
@@ -29,10 +29,10 @@ Purpose: Index the available assessment evidence and clearly identify exceptions
 
 ## Latest successful verification
 
-[GitHub Actions run #49111893331](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
+[GitHub Actions run #49112465701](https://github.com/nidhi9755/Assessment-/actions/runs/49112465701)
 
 - Backend: 33 passed.
-- PostgreSQL integration: 2 passed.
+- PostgreSQL integration: 3 passed.
 - Frontend: 9 passed, including customer registration/discovery/booking/cancellation and admin create/edit route-level journeys (API mocked).
 - Frontend build: passed.
 - Production dependency audit: 0 advisories.
@@ -42,7 +42,7 @@ Purpose: Index the available assessment evidence and clearly identify exceptions
 ## Important distinctions
 
 - Current test source and successful reports establish final passing behavior; they do not retroactively create original Red logs.
-- The admin-edit test was committed before its implementation and produced a real failed CI run, followed by a passing CI run after implementation. Additional full-app route-level customer/admin journey tests now pass; they mock API responses and are not real-browser/backend E2E tests.
+- The admin-edit test was committed before its implementation and produced a real failed CI run, followed by a passing CI run after implementation. Additional full-app route-level customer/admin journey tests pass; they mock API responses and are not real-browser/backend E2E tests.
 - Screenshot PDF presence and the developer's manual review are recorded separately from the assistant's own inspection.
 - Original AI exports are intentionally omitted per user instruction, not silently treated as completed.
 - The existing commit history has not been rewritten to add missing trailers or simulate historical TDD.
