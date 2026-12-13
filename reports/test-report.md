@@ -2,7 +2,7 @@
 
 Report date: 2026-12-13  
 Repository: `nidhi9755/Assessment-`  
-Latest successful workflow: [GitHub Actions run #49111893331](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
+Latest successful workflow: [GitHub Actions run #49112465701](https://github.com/nidhi9755/Assessment-/actions/runs/49112465701)
 
 ## Latest CI verification
 
@@ -10,36 +10,36 @@ Latest successful workflow: [GitHub Actions run #49111893331](https://github.com
 |---|---|---|
 | Backend | `python -m pytest -q` on Python 3.12 | 33 passed |
 | PostgreSQL migration | `alembic upgrade head` against PostgreSQL 16 service | Passed |
-| PostgreSQL integration | `pytest -q tests/test_postgres_integration.py` | 2 passed |
-| Frontend | `npm ci`, then `npm test` on Node 22 | 9 passed (4 test files) |
+| PostgreSQL integration | `pytest -q tests/test_postgres_integration.py` | 3 passed |
+| Frontend | `npm ci`, then `npm test` on Node 22 | 9 passed |
 | Frontend production build | `npm run build` | Passed |
+| Production dependency audit | `npm audit --omit=dev` | 0 advisories |
 
-The PostgreSQL integration tests verify simultaneous requests for the last available seat and transaction rollback when seat restoration fails during cancellation. The latest workflow is [CI run #49111893331](https://github.com/nidhi9755/Assessment-/actions/runs/49111893331); it verifies the current frontend dependency lock and CI configuration.
+The PostgreSQL integration suite verifies simultaneous last-seat booking, simultaneous cancellation with exactly one seat restoration, and transaction rollback when seat restoration fails. The complete latest workflow passed: [CI run #49112465701](https://github.com/nidhi9755/Assessment-/actions/runs/49112465701).
 
-## Historical local test reports
-
-- `test-report-backend.xml` at repository root records 33 backend tests with no failures.
-- `test-report-frontend.xml` at repository root is an earlier report recording 6 frontend tests. The latest frontend suite contains 7 passing tests; the CI run above is the current evidence for that count.
-- Earlier local report recorded one Starlette deprecation warning. CI jobs completed successfully.
-
-## PostgreSQL and database
+## Database and concurrency
 
 - CI starts a PostgreSQL 16 service and applies the Alembic migration to a fresh test database.
-- The PostgreSQL integration suite verifies last-seat contention and cancellation rollback.
+- The PostgreSQL suite verifies two simultaneous buyers cannot both book the final seat.
+- It also verifies two simultaneous cancellation requests transition one booking only once and restore its seats only once.
+- An injected database failure during seat restoration verifies that cancellation status and event seat count roll back together.
 - Isolated backend API tests use an in-memory SQLite fixture. These results are not represented as PostgreSQL results.
-- The application's default database URL is a file-backed SQLite database unless `DATABASE_URL` is configured.
+- The application's default database URL is file-backed SQLite unless `DATABASE_URL` is configured.
 
-## Manual and browser verification
+## Frontend and manual verification
 
+- 9 Vitest tests pass, including route-level customer registration → event discovery → booking → cancellation and administrator sign-in → event creation → full-detail editing journeys.
+- These route-level tests run in jsdom with mocked API responses; they are not real-browser tests against a running backend.
 - The developer previously recorded manual registration, login, admin event creation, booking, booking history, cancellation and seat restoration workflows.
 - `screenshots/gather_verification_screenshots.pdf` is present; the developer reports manually checking the PDF.
-- New route-level integration tests exercise customer registration → discovery → booking → cancellation and administrator sign-in → event creation → full-detail editing. These use mocked API responses in jsdom; they are not real-browser tests against a running backend. A full browser-driven E2E journey, responsive-device matrix and clean-machine manual setup were not run.
+- A full browser-driven E2E journey, responsive-device matrix and clean-machine manual setup were not run.
 
 ## Coverage and security testing
 
 - Test coverage percentage has not been measured.
+- The production-only audit reports 0 advisories. The complete development dependency tree still reports 6 advisories (3 moderate, 1 high, 2 critical); these remain a developer-tooling hardening item.
 - The source-based security review is in `reports/security-review.md`.
-- The production-only audit (`npm audit --omit=dev`) reports 0 advisories. The complete development dependency tree still reports 6 advisories (3 moderate, 1 high, 2 critical); these are not included in the production-only audit and remain a developer-tooling hardening item. Dynamic application security testing and penetration testing have not been performed.
+- Dynamic application security testing and penetration testing have not been performed.
 
 ## TDD evidence
 
@@ -60,5 +60,4 @@ The PostgreSQL integration tests verify simultaneous requests for the last avail
 - Backend tests: `backend/tests/`
 - PostgreSQL integration tests: `backend/tests/test_postgres_integration.py`
 - Frontend tests: `frontend/src/`
-- Historical XML reports: `test-report-backend.xml`, `test-report-frontend.xml`
-- Latest CI: https://github.com/nidhi9755/Assessment-/actions/runs/49109575843
+- Latest CI: https://github.com/nidhi9755/Assessment-/actions/runs/49112465701
