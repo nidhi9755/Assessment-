@@ -15,7 +15,7 @@ Purpose: Index the available assessment evidence and clearly identify exceptions
 | PostgreSQL migration | GitHub Actions PostgreSQL job | Passed | PostgreSQL 16, Alembic upgrade from fresh service DB |
 | PostgreSQL concurrency | `backend/tests/test_postgres_integration.py` | Passed | Simultaneous last-seat booking |
 | Cancellation rollback | PostgreSQL failure-injection test | Passed | Confirms status and seat count roll back together |
-| Frontend tests/build | GitHub Actions frontend job | Passed | 9 tests and production build; includes customer and admin route-level journeys with mocked API |
+| Frontend tests/build | GitHub Actions frontend job | Passed | 9 tests and production build; includes customer and admin route-level journeys with mocked API; production-only dependency audit clean |
 | Admin event editing | `AdminPage.jsx` and `AdminPage.test.jsx` | Passed | Full event fields; test-first Red-Green cycle linked in TDD evidence |
 | Screenshots | `screenshots/gather_verification_screenshots.pdf` | Present; developer-reported checked | The assistant did not independently inspect each PDF page |
 | TDD history | `docs/tdd-evidence.md` | Partial | Retrospective original workflow statement plus one new verifiable Red-Green cycle; original logs missing for signup/database and full historical cycles |
@@ -29,12 +29,14 @@ Purpose: Index the available assessment evidence and clearly identify exceptions
 
 ## Latest successful verification
 
-[GitHub Actions run #49111065789](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
+[GitHub Actions run #49111893331](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
 
 - Backend: 33 passed.
 - PostgreSQL integration: 2 passed.
 - Frontend: 9 passed, including customer registration/discovery/booking/cancellation and admin create/edit route-level journeys (API mocked).
 - Frontend build: passed.
+- Production dependency audit: 0 advisories.
+- Full development dependency tree: 6 advisories remain (3 moderate, 1 high, 2 critical).
 - PostgreSQL Alembic migration: passed.
 
 ## Important distinctions
