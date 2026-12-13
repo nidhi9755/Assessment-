@@ -5,7 +5,7 @@ Primary authority: original four-page Incubyte assessment PDF. The stricter user
 
 ## Current verification snapshot
 
-Latest successful GitHub Actions run: [#49111065789](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
+Latest successful GitHub Actions run: [#49111893331](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
 
 - Backend SQLite/API tests: 33 passed.
 - PostgreSQL integration: 2 passed.
@@ -54,7 +54,7 @@ Latest successful GitHub Actions run: [#49111065789](https://github.com/nidhi975
 - Original AI chat exports are not included at the user's direction, although the assessment explicitly requires them.
 - The original feature-by-feature Red-Green-Refactor history cannot be fully reconstructed. A retrospective developer statement and one new, independently verifiable admin-edit Red-Green cycle are documented.
 - Some earlier AI-assisted documentation commits do not have the required co-author trailer. New commits made in this final-review work include the trailer. Existing history was not rewritten.
-- Full real-browser E2E against a running backend, responsive viewport matrix, coverage measurement and external penetration testing remain unverified. `npm ci` reported 9 dependency advisories (2 moderate, 5 high, 2 critical); detailed triage/remediation remains outstanding.
+- Full real-browser E2E against a running backend, responsive viewport matrix, coverage measurement and external penetration testing remain unverified. The production-only npm audit is clean; the full development dependency tree still reports 6 advisories (3 moderate, 1 high, 2 critical), which remain to be triaged.
 - Exact assessment-receipt time was not available to confirm the first-commit-after-receipt rule.
 
 ## Final assessment
