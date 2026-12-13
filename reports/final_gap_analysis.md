@@ -5,14 +5,14 @@ Primary authority: original four-page Incubyte assessment PDF. The stricter user
 
 ## Current verification snapshot
 
-Latest successful GitHub Actions run: [#49109575843](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
+Latest successful GitHub Actions run: [#49111065789](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
 
 - Backend SQLite/API tests: 33 passed.
 - PostgreSQL integration: 2 passed.
 - PostgreSQL 16 Alembic migration: passed.
-- Frontend tests: 7 passed.
+- Frontend tests: 9 passed, including route-level customer/admin journeys with mocked API responses.
 - Frontend production build: passed.
-- Full browser end-to-end test: not run.
+- Full real-browser E2E against a running backend: not run; route-level React integration journeys with mocked API responses now pass.
 - Coverage percentage: not measured.
 
 ## Requirement-by-requirement analysis
@@ -29,7 +29,7 @@ Latest successful GitHub Actions run: [#49109575843](https://github.com/nidhi975
 | Booking concurrency | PostgreSQL integration test starts two simultaneous attempts for the final seat; exactly one is confirmed | Test covers last-seat contention scenario, not a broad load/stress test | PASS (targeted integration) |
 | Cancellation | Owner check, event-start check, confirmed-to-cancelled transition, seat restoration | PostgreSQL injected-failure test verifies status and seats roll back together | PASS (targeted integration) |
 | React SPA | React/Vite/Tailwind pages, API client, auth context, protected routes | Full customer/admin browser journey not independently executed | PARTIAL |
-| Frontend automated tests | 7 Vitest tests pass; production build passes | Coverage does not yet cover every page and workflow | PARTIAL |
+| Frontend automated tests | 9 Vitest tests pass; production build passes; route-level customer and admin journeys added | API is mocked in jsdom; not a real-browser/backend E2E suite and not every path is covered | PARTIAL |
 | Responsive/UI verification | Responsive CSS and screenshot PDF present; developer reports checking PDF | No automated mobile/tablet/desktop viewport matrix | PARTIAL |
 | TDD | Developer retrospectively confirms test-first work; Events failure recalled; signup/DB failure outputs not saved. New admin-edit test was committed first, failed in CI, then passed after implementation | Complete historical Red-Green-Refactor sequence for every original feature is not preserved | PARTIAL |
 | Git commit history | Public repository with multiple descriptive commits | Some earlier AI-assisted documentation commits lack required AI co-author trailers; exact assessment-receipt time was unavailable to independently confirm first-commit timing. Existing history was not rewritten. | PARTIAL |
@@ -54,7 +54,7 @@ Latest successful GitHub Actions run: [#49109575843](https://github.com/nidhi975
 - Original AI chat exports are not included at the user's direction, although the assessment explicitly requires them.
 - The original feature-by-feature Red-Green-Refactor history cannot be fully reconstructed. A retrospective developer statement and one new, independently verifiable admin-edit Red-Green cycle are documented.
 - Some earlier AI-assisted documentation commits do not have the required co-author trailer. New commits made in this final-review work include the trailer. Existing history was not rewritten.
-- Full browser-based end-to-end testing, responsive viewport matrix, coverage measurement, dependency vulnerability scanning and external penetration testing remain unverified.
+- Full real-browser E2E against a running backend, responsive viewport matrix, coverage measurement and external penetration testing remain unverified. `npm ci` reported 9 dependency advisories (2 moderate, 5 high, 2 critical); detailed triage/remediation remains outstanding.
 - Exact assessment-receipt time was not available to confirm the first-commit-after-receipt rule.
 
 ## Final assessment
