@@ -35,3 +35,5 @@ These are historical recorded results, not a fresh test run performed while gene
 ## Source basis
 
 The requirements guide is based on the original `Event Ticket Booking System Incubyte Assessment.pdf`. Project-specific details are based on the available project README, requirement-traceability notes, gap analysis, and recorded progress in the assessment conversation. Where older project documents conflict with later verified progress, this pack uses the later progress recorded in the conversation summary and labels the results as recorded evidence.
+
+- 06-postgresql-database-verification.pdf — PostgreSQL configuration and database verification report.
