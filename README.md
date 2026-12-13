@@ -2,7 +2,7 @@
 
 A full-stack event discovery and ticket-booking application built for the Incubyte TDD assessment. The assessment requirements are mapped in [`docs/requirement-traceability.md`](docs/requirement-traceability.md); the system design is in [`docs/architecture.md`](docs/architecture.md).
 
-> **Verification snapshot (13 Dec 2026):** GitHub Actions is green for 33 backend tests, 2 PostgreSQL integration tests (simultaneous last-seat booking and cancellation rollback), 7 frontend tests, and the frontend production build. The workflow also applies the Alembic migration to PostgreSQL 16. This verifies automated checks, not a complete real-browser end-to-end journey or production deployment. See [the successful CI run](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843) and [`reports/test-report.md`](reports/test-report.md).
+> **Verification snapshot (13 Dec 2026):** GitHub Actions is green for 33 backend tests, 2 PostgreSQL integration tests (simultaneous last-seat booking and cancellation rollback), 9 frontend tests (including customer and admin route-level journeys), and the frontend production build. The workflow also applies the Alembic migration to PostgreSQL 16. This verifies automated checks, not a complete real-browser end-to-end journey or production deployment. See [the successful CI run](https://github.com/nidhi9755/Assessment-/actions/runs/49111065789) and [`reports/test-report.md`](reports/test-report.md).
 
 ## Features
 
@@ -209,8 +209,8 @@ The assessment's original AI conversation-export requirement is **not included i
 ## Known limitations and submission notes
 
 - Automated tests and the frontend build pass in CI, but a full browser-driven customer/admin end-to-end journey and responsive-device matrix have not been independently run in this review.
-- The frontend test suite is focused (API client, event card, and admin event editing); it does not replace comprehensive tests for every page and workflow.
-- Test coverage percentage and external dependency-vulnerability scanning have not been measured.
+- The frontend suite includes customer registration → event discovery → booking → cancellation and admin event creation → full-detail editing journeys at the React route/component integration level, with API responses mocked. These are not real-browser tests against a running backend.
+- Test coverage percentage has not been measured. `npm ci` reported 9 dependency advisories (2 moderate, 5 high, 2 critical); the detailed advisory list and remediation have not yet been completed.
 - Security review is static/source-based; no external penetration test or production deployment audit has been performed. See [`reports/security-review.md`](reports/security-review.md).
 - Historical Red-stage terminal outputs for signup and initial database connectivity were not retained. The repository contains a retrospective TDD record and a new, genuine Red-Green cycle for full admin event editing; it does not reconstruct every historical feature cycle. See [`docs/tdd-evidence.md`](docs/tdd-evidence.md).
 - Some earlier AI-assisted documentation commits do not contain the assessment-required AI co-author trailer. New AI-assisted commits in the current completion work include the trailer; existing history has not been rewritten.
