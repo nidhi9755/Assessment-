@@ -20,7 +20,7 @@ Scope: Static review of the committed backend/frontend source, configuration exa
 | Browser token storage | Access token is stored in localStorage. | Known risk: an XSS vulnerability could expose the token. Consider secure HttpOnly/SameSite cookies and a corresponding CSRF design before production use. |
 | Rate limiting | No login/registration rate limiter or account lockout was found. | Not implemented; brute-force/credential-stuffing protection remains a hardening item. |
 | Browser security headers | A CSP and comprehensive security-header middleware were not found in the reviewed code. | Not implemented/verified. |
-| Dependency vulnerabilities | No automated dependency audit was run in this review. | Not verified. |
+| Dependency vulnerabilities | `npm ci` in the latest frontend CI job reported 9 dependency advisories (2 moderate, 5 high, 2 critical). | Advisories are detected; package-level triage and remediation are outstanding. |
 | Logging and data exposure | No intentional password/token logging was identified in reviewed request paths. | Static inspection only; runtime logging configuration still needs deployment review. |
 
 ## Automated security-related evidence
@@ -33,7 +33,7 @@ Scope: Static review of the committed backend/frontend source, configuration exa
 - Only the booking owner can cancel; another user's booking history is not exposed.
 - PostgreSQL integration tests verify atomic seat allocation and cancellation rollback.
 
-Latest CI run: https://github.com/nidhi9755/Assessment-/actions/runs/49109575843
+Latest CI run: https://github.com/nidhi9755/Assessment-/actions/runs/49111065789
 
 ## Recommended hardening before production
 
@@ -41,7 +41,7 @@ Latest CI run: https://github.com/nidhi9755/Assessment-/actions/runs/49109575843
 2. Add login/registration rate limiting and a dummy password-hash verification path for unknown users.
 3. Enforce a minimum production JWT secret length and entropy.
 4. Add CSP and other appropriate security headers.
-5. Run dependency vulnerability scanning and a dynamic security test against a deployed test environment.
+5. Inspect the detailed npm advisory report, update vulnerable direct/transitive dependencies safely, rerun tests, and repeat the audit; then run a dynamic security test against a deployed test environment.
 6. Add negative authorization tests for all admin mutations and cross-user booking access.
 
 ## Overall assessment
