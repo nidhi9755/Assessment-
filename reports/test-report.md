@@ -2,7 +2,7 @@
 
 Report date: 2026-12-13  
 Repository: `nidhi9755/Assessment-`  
-Latest successful workflow: [GitHub Actions run #49109575843](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
+Latest successful workflow: [GitHub Actions run #49111065789](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843)
 
 ## Latest CI verification
 
@@ -11,10 +11,10 @@ Latest successful workflow: [GitHub Actions run #49109575843](https://github.com
 | Backend | `python -m pytest -q` on Python 3.12 | 33 passed |
 | PostgreSQL migration | `alembic upgrade head` against PostgreSQL 16 service | Passed |
 | PostgreSQL integration | `pytest -q tests/test_postgres_integration.py` | 2 passed |
-| Frontend | `npm ci`, then `npm test` on Node 22 | 7 passed |
+| Frontend | `npm ci`, then `npm test` on Node 22 | 9 passed (4 test files) |
 | Frontend production build | `npm run build` | Passed |
 
-The PostgreSQL integration tests verify simultaneous requests for the last available seat and transaction rollback when seat restoration fails during cancellation. The full workflow completed successfully on commit `0c66c973440026437110ea8680870a0d0c3978e9`.
+The PostgreSQL integration tests verify simultaneous requests for the last available seat and transaction rollback when seat restoration fails during cancellation. The full workflow completed successfully on commit `893d18ae95b1ae74dfa0da23acad1cfc91c4c860`.
 
 ## Historical local test reports
 
@@ -33,13 +33,13 @@ The PostgreSQL integration tests verify simultaneous requests for the last avail
 
 - The developer previously recorded manual registration, login, admin event creation, booking, booking history, cancellation and seat restoration workflows.
 - `screenshots/gather_verification_screenshots.pdf` is present; the developer reports manually checking the PDF.
-- A full automated browser end-to-end journey, responsive-device matrix and clean-machine manual setup were not run as part of this final CI verification.
+- New route-level integration tests exercise customer registration → discovery → booking → cancellation and administrator sign-in → event creation → full-detail editing. These use mocked API responses in jsdom; they are not real-browser tests against a running backend. A full browser-driven E2E journey, responsive-device matrix and clean-machine manual setup were not run.
 
 ## Coverage and security testing
 
 - Test coverage percentage has not been measured.
 - The source-based security review is in `reports/security-review.md`.
-- External dependency vulnerability scanning, dynamic application security testing and penetration testing have not been performed.
+- `npm ci` reported 9 dependency advisories (2 moderate, 5 high, 2 critical). The detailed advisory list and remediation have not yet been completed. Dynamic application security testing and penetration testing have not been performed.
 
 ## TDD evidence
 
