@@ -2,7 +2,7 @@
 
 A full-stack event discovery and ticket-booking application built for the Incubyte TDD assessment. The assessment requirements are mapped in [`docs/requirement-traceability.md`](docs/requirement-traceability.md); the system design is in [`docs/architecture.md`](docs/architecture.md).
 
-> **Verification snapshot (13 Dec 2026):** GitHub Actions is green for 33 backend tests, 2 PostgreSQL integration tests (simultaneous last-seat booking and cancellation rollback), 9 frontend tests (including customer and admin route-level journeys), and the frontend production build. The workflow also applies the Alembic migration to PostgreSQL 16. This verifies automated checks, not a complete real-browser end-to-end journey or production deployment. See [the successful CI run](https://github.com/nidhi9755/Assessment-/actions/runs/49111893331) and [`reports/test-report.md`](reports/test-report.md).
+> **Verification snapshot (13 Dec 2026):** Latest GitHub Actions run [#49112465701](https://github.com/nidhi9755/Assessment-/actions/runs/49112465701) is green: 33 backend tests, 3 PostgreSQL integration tests, 9 frontend tests, frontend production build, and PostgreSQL 16 Alembic migration all passed. PostgreSQL tests cover simultaneous last-seat bookings, simultaneous cancellation (seats restored only once), and transaction rollback after an injected seat-restoration failure. This verifies automated checks, not a complete real-browser end-to-end journey or production deployment.
 
 ## Features
 
@@ -11,7 +11,7 @@ A full-stack event discovery and ticket-booking application built for the Incuby
 - Admin event creation, full event-detail editing, deletion, and seat additions.
 - Upcoming event listing and search by name, venue, category, date range, and price range.
 - Ticket booking with whole-number quantity validation, conditional atomic seat allocation, and purchase-time price snapshots.
-- User-specific booking history and cancellation with seat restoration.
+- User-specific booking history and cancellation with transactional seat restoration.
 - React SPA with authentication, event discovery, filters, booking, booking history, and an admin workspace.
 
 ## Technology
@@ -54,7 +54,6 @@ docs/
   architecture.md
   requirement-traceability.md
   submission-evidence-register.md
-  submission-readiness-review.md
   tdd-evidence.md
 prompts/
   README.md
@@ -65,8 +64,6 @@ reports/
   security-review.md
 screenshots/
   gather_verification_screenshots.pdf
-test-report-backend.xml
-test-report-frontend.xml
 ```
 
 ## Prerequisites
@@ -171,7 +168,7 @@ npm test
 npm run build
 ```
 
-The [GitHub Actions workflow](.github/workflows/ci.yml) runs all three verification jobs: backend tests, PostgreSQL migration/concurrency/rollback tests, and frontend tests/build. The latest successful run is [CI #49109575843](https://github.com/nidhi9755/Assessment-/actions/runs/49109575843).
+The [GitHub Actions workflow](.github/workflows/ci.yml) runs backend tests, PostgreSQL migration/integration checks, frontend tests and a production build. The latest successful run is [CI #49112465701](https://github.com/nidhi9755/Assessment-/actions/runs/49112465701).
 
 ## API overview
 
@@ -194,7 +191,7 @@ Search parameters: `name`, `venue`, `category`, `start_date`, `end_date`, `min_p
 
 ## Booking correctness
 
-Booking uses one conditional SQL `UPDATE` that checks the event is in the future and that enough seats remain. The booking row is created in the same transaction. Cancellation conditionally transitions a confirmed booking and restores seats in the same transaction. The PostgreSQL integration tests verify simultaneous attempts for the last seat and verify that a simulated seat-restoration failure rolls back both the booking status and seat count.
+Booking uses one conditional SQL `UPDATE` that checks the event is in the future and that enough seats remain. The booking row is created in the same transaction. Cancellation conditionally transitions a confirmed booking and restores seats in the same transaction. PostgreSQL integration tests verify that simultaneous last-seat booking attempts cannot oversell, simultaneous cancellation restores seats only once, and an injected seat-restoration failure rolls back both booking status and seat count.
 
 ## Screenshots
 
@@ -209,18 +206,18 @@ The assessment's original AI conversation-export requirement is **not included i
 ## Known limitations and submission notes
 
 - Automated tests and the frontend build pass in CI, but a full browser-driven customer/admin end-to-end journey and responsive-device matrix have not been independently run in this review.
-- The frontend suite includes customer registration → event discovery → booking → cancellation and admin event creation → full-detail editing journeys at the React route/component integration level, with API responses mocked. These are not real-browser tests against a running backend.
-- Test coverage percentage has not been measured. The production-only npm audit is clean (0 advisories). The full development dependency tree still reports 6 advisories (3 moderate, 1 high, 2 critical); these require separate triage before production-grade developer-tooling assurance.
+- Frontend route-level customer and admin journeys run in jsdom with mocked API responses. They are not real-browser tests against a running backend.
+- Test coverage percentage has not been measured. The production-only npm audit reports 0 advisories. The full development dependency tree still reports 6 advisories (3 moderate, 1 high, 2 critical); these require separate triage before production-grade developer-tooling assurance.
 - Security review is static/source-based; no external penetration test or production deployment audit has been performed. See [`reports/security-review.md`](reports/security-review.md).
 - Historical Red-stage terminal outputs for signup and initial database connectivity were not retained. The repository contains a retrospective TDD record and a new, genuine Red-Green cycle for full admin event editing; it does not reconstruct every historical feature cycle. See [`docs/tdd-evidence.md`](docs/tdd-evidence.md).
-- Some earlier AI-assisted documentation commits do not contain the assessment-required AI co-author trailer. New AI-assisted commits in the current completion work include the trailer; existing history has not been rewritten.
+- Some earlier AI-assisted documentation commits do not contain the assessment-required AI co-author trailer; history has not been rewritten.
 - The original AI conversation export is intentionally omitted at the user's direction, although it is an assessment deliverable.
 - The exact assessment-receipt timestamp was not available during this review, so the first-commit-after-receipt condition has not been independently reconciled.
 
 ## Submission links
 
 - Public repository: https://github.com/nidhi9755/Assessment-
-- Latest successful CI: https://github.com/nidhi9755/Assessment-/actions/runs/49109575843
+- Latest successful CI: https://github.com/nidhi9755/Assessment-/actions/runs/49112465701
 - Final gap analysis: [`reports/final_gap_analysis.md`](reports/final_gap_analysis.md)
 - Security review: [`reports/security-review.md`](reports/security-review.md)
 - Requirement traceability: [`docs/requirement-traceability.md`](docs/requirement-traceability.md)
