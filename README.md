@@ -194,7 +194,7 @@ AI suggestions and generated code must be reviewed by the submitting developer. 
 - The assessment does not define an event deletion policy for existing bookings; preventing deletion is the documented assumption.
 - Frontend dependencies were installed, 6 frontend tests passed, and the production build succeeded. Manual workflow verification screenshots are available in the screenshots folder.
 - Complete ChatGPT conversation exports cannot be fabricated by this workspace. Add original, unedited exports for every assessment session to `prompts/` before submission.
-- Git is initialized, but there are no commits yet. Configure your real Git author identity and a verified AI co-author identity before creating genuine incremental commits. Do not backdate commits.
+- The repository contains multiple commits. However, the available commit history does not by itself demonstrate a complete test-first Red-Green-Refactor sequence. Do not claim historical TDD evidence that cannot be supported by the actual commits and tests. Any further development should use genuine incremental commits, with the assessment-required AI co-author trailer on AI-assisted commits. Do not backdate or rewrite history.
 
 ## Submission checklist
 
@@ -204,6 +204,6 @@ AI suggestions and generated code must be reviewed by the submitting developer. 
 - [ ] Review all code and ensure the developer can explain it.
 - [ ] Capture actual application screenshots in `screenshots/`.
 - [ ] Add complete original AI conversation exports to `prompts/`.
-- [ ] Create genuine incremental Git commits with required AI co-author trailers.
+- [ ] Review the existing Git history and add genuine incremental commits for any further work; do not present later commits as proof of historical TDD.
 - [ ] Reconcile every item in `docs/requirement-traceability.md` with actual evidence.
 - [ ] Verify public repository link or Git bundle before submission.
