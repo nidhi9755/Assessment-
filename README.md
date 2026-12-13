@@ -1,8 +1,8 @@
-# Gather — Event Ticket Booking System
+# Gather - Event Ticket Booking System
 
 A full-stack event discovery and ticket-booking application built for the Incubyte TDD assessment. The assessment PDF is the source of truth; the requirement map is in [`docs/requirement-traceability.md`](docs/requirement-traceability.md), and the architecture/assumptions are in [`docs/architecture.md`](docs/architecture.md).
 
-> **Current status:** Backend authentication, event management, booking, and cancellation are implemented. The backend test suite currently reports 33 passing tests on SQLite. The React frontend source and frontend tests have been authored but have not been installed, built, or executed because package downloads are unavailable in the current environment. PostgreSQL runtime verification, screenshots, complete chat exports, and final Git submission remain pending. See [`reports/test-report.md`](reports/test-report.md).
+> **Current status:** Backend authentication, event management, booking, and cancellation are implemented. Backend tests: 33 passed (1 warning) on SQLite. Frontend: 6 tests passed and production build succeeded. PostgreSQL 17 connectivity, initial Alembic migration, and expected tables were verified. Manual registration, login, admin event creation, booking, booking history, cancellation, and seat restoration were exercised. A true concurrent PostgreSQL integration test remains outstanding. Verification screenshots are available in `screenshots/`. The original AI conversation export and final Git submission remain pending. See [`reports/test-report.md`](reports/test-report.md).
 
 ## Features
 
@@ -154,7 +154,7 @@ npm test
 npm run build
 ```
 
-Only backend test results have been executed and verified in the current workspace. Frontend tests and build are pending dependency installation.
+Backend tests (33 passed, 1 warning) and frontend tests (6 passed) have been executed. The frontend production build also completed successfully. PostgreSQL connectivity and initial migration were verified separately. A concurrent PostgreSQL integration test remains outstanding.
 
 ## API overview
 
@@ -181,7 +181,7 @@ Seat allocation uses a single conditional SQL `UPDATE` requiring the event to be
 
 ## My AI Usage
 
-ChatGPT was used as an AI development assistant for assessment analysis, architecture planning, backend test design, implementation drafts, frontend scaffolding, and debugging. The assistant-authored implementation was checked by running the backend test suite, compiling Python modules, and applying the Alembic migration to a temporary SQLite database. Frontend code has not yet been executed because React/Vite dependencies could not be downloaded in the current environment.
+ChatGPT was used as an AI development assistant for assessment analysis, architecture planning, backend test design, implementation drafts, frontend scaffolding, and debugging. The implementation was verified with 33 passing backend tests (1 warning), 6 passing frontend tests, and a successful frontend production build. Python modules were compiled, PostgreSQL 17 connectivity and the initial Alembic migration were verified, and the expected database tables were inspected. Manual registration, login, admin event creation, booking, booking history, cancellation, and seat restoration workflows were exercised. A true concurrent PostgreSQL integration test remains outstanding.
 
 AI suggestions and generated code must be reviewed by the submitting developer. The developer should be able to explain the data model, JWT flow, role checks, transaction boundaries, atomic seat update, cancellation transition, and frontend API integration during the interview. This project should not be represented as wholly independently authored. Any additional AI use must be added to the original prompt exports and the corresponding Git commit must use the assessment's required AI co-author trailer with a verified identity.
 
@@ -190,9 +190,9 @@ AI suggestions and generated code must be reviewed by the submitting developer. 
 - Public registration always creates a regular `user`; admin role is provisioned out-of-band.
 - Event timestamps must include a timezone offset and are compared as instants.
 - An event with any booking record cannot be deleted; the API returns HTTP 409. This avoids losing booking history.
-- The assessment permits persistent databases generally, while the chosen master prompt selects PostgreSQL. The current tests use SQLite because PostgreSQL and its driver are unavailable in the workspace. PostgreSQL is the intended target and still requires integration verification.
+- The assessment permits persistent databases generally, while the chosen master prompt selects PostgreSQL. The automated backend tests use SQLite. PostgreSQL 17 connectivity, migration, and table creation have been verified separately; automated PostgreSQL integration and concurrent booking verification remain outstanding.
 - The assessment does not define an event deletion policy for existing bookings; preventing deletion is the documented assumption.
-- The frontend source and tests are present but dependency installation, browser verification, and screenshot capture are pending.
+- Frontend dependencies were installed, 6 frontend tests passed, and the production build succeeded. Manual workflow verification screenshots are available in the screenshots folder.
 - Complete ChatGPT conversation exports cannot be fabricated by this workspace. Add original, unedited exports for every assessment session to `prompts/` before submission.
 - Git is initialized, but there are no commits yet. Configure your real Git author identity and a verified AI co-author identity before creating genuine incremental commits. Do not backdate commits.
 

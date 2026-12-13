@@ -1,52 +1,56 @@
-# Test and Verification Report
+﻿# Test and Verification Report
 
-Run date: 2026-12-13 (workspace local date)
+Run date: 2026-12-13
 
 ## Backend automated tests
 
-Command:
+- Backend test suite: 33 passed, 1 warning.
+- JUnit report: `test-report-backend.xml`.
+- Coverage includes authentication, registration, authorization, event management, booking, cancellation, seat restoration, ownership checks, validation, and sequential last-seat contention.
+- Warning: one Starlette deprecation warning.
 
-```bash
-cd backend
-PYTHONPATH=. pytest -q
-```
+## Frontend automated tests
 
-Actual output from the final recorded run:
+- Frontend test suite: 6 passed.
+- JUnit report: `test-report-frontend.xml`.
+- Test execution completed successfully.
 
-```text
-.................................                                        [100%]
-33 passed in 5.33s
-```
+## Frontend production build
 
-Breakdown:
+- `npm.cmd run build` completed successfully.
 
-| Test file | Passing |
-|---|---:|
-| `tests/test_auth.py` | 6 |
-| `tests/test_events.py` | 15 |
-| `tests/test_bookings.py` | 12 |
-| **Total** | **33** |
+## PostgreSQL verification
 
-Coverage includes registration, duplicate registration, public-role escalation rejection, JWT login, invalid credentials, protected endpoints, admin event operations, unique event codes, event normalization, event search/listing, timezone/date filters, UTC timestamp normalization, seat addition, successful booking, invalid whole-number quantity, insufficient seats, past-event booking, booking price snapshots, ownership, cancellation, seat restoration, duplicate cancellation, post-start cancellation, and last-seat oversell prevention in sequential competing requests.
+- PostgreSQL 17 connectivity verified.
+- Initial Alembic migration applied successfully.
+- Expected tables verified: `alembic_version`, `users`, `bookings`, and `events`.
 
-## Additional executed checks
+## Manual workflow verification
 
-- `python -m compileall -q app tests` — completed successfully.
-- `PYTHONPATH=. alembic upgrade head --sql` — generated offline SQL successfully.
-- `alembic upgrade head` against a temporary SQLite database — completed; verified `users`, `events`, `bookings`, and `alembic_version` tables exist.
+The following workflows were exercised:
 
-## Frontend command attempts
+- User registration and login.
+- Admin creation and event creation.
+- User event booking.
+- Booking history.
+- Booking cancellation.
+- Seat restoration after cancellation.
 
-- `npm test` — blocked: `sh: 1: vitest: not found` (frontend dependencies are not installed).
-- `npm run build` — blocked: `sh: 1: vite: not found` (frontend dependencies are not installed).
+## Screenshots and evidence
 
-## Not yet executed / blocked
+- Verification screenshot document: `screenshots/gather_verification_screenshots.pdf`.
 
-- PostgreSQL runtime migration and integration tests: PostgreSQL server and psycopg driver are unavailable; outbound package downloads failed.
-- True concurrent booking test against PostgreSQL: pending.
-- Frontend Vitest suite and Vite production build: React/Vite packages are not installed and npm package cache is empty; network access is unavailable.
-- Browser end-to-end tests and screenshots: pending frontend installation/build.
-- Test coverage percentage: not reported; coverage command has not been executed.
-- Deployment: not attempted.
+## Remaining limitations
 
-No test counts, coverage percentages, screenshots, commits, or deployment outcomes are fabricated in this report.
+- True concurrent booking integration test against PostgreSQL remains outstanding.
+- Automated browser end-to-end testing has not been confirmed.
+- Test coverage percentage has not been measured.
+- Deployment verification has not been reported.
+
+## Evidence files
+
+- `test-report-backend.xml`
+- `test-report-frontend.xml`
+- `screenshots/gather_verification_screenshots.pdf`
+
+All results above reflect executed checks. Outstanding tests are explicitly identified rather than represented as completed.

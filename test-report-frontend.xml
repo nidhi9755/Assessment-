@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="6" failures="0" errors="0" time="2.312">
+    <testsuite name="src/api/client.test.js" timestamp="2026-12-13T10:51:54.471Z" hostname="LAPTOP-JL152EUA" tests="3" failures="0" errors="0" skipped="0" time="0.005014">
+        <testcase classname="src/api/client.test.js" name="apiRequest &gt; sends the bearer token and JSON request body" time="0.0030581">
+        </testcase>
+        <testcase classname="src/api/client.test.js" name="apiRequest &gt; surfaces backend validation errors" time="0.0007395">
+        </testcase>
+        <testcase classname="src/api/client.test.js" name="apiRequest &gt; handles no-content responses" time="0.0004827">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/EventCard.test.jsx" timestamp="2026-12-13T10:51:54.474Z" hostname="LAPTOP-JL152EUA" tests="3" failures="0" errors="0" skipped="0" time="0.1434021">
+        <testcase classname="src/components/EventCard.test.jsx" name="EventCard &gt; shows event information and requests booking when clicked" time="0.1304408">
+        </testcase>
+        <testcase classname="src/components/EventCard.test.jsx" name="EventCard &gt; disables booking when an event is sold out" time="0.0065958">
+        </testcase>
+        <testcase classname="src/components/EventCard.test.jsx" name="EventCard &gt; disables booking when an event has already started" time="0.0055391">
+        </testcase>
+    </testsuite>
+</testsuites>
