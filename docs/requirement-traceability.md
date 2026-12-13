@@ -32,13 +32,13 @@ Status definitions: **PASS** = implemented and verified; **PARTIAL** = implement
 | RULE-07 | Cancellation only before event starts | Cancellation service | Post-start cancellation test | PASS |
 | RULE-08 | Cancellation restores seats once | Conditional state transition and transaction | Cancellation tests and PostgreSQL rollback integration | PASS |
 | CONC-01 | Prevent concurrent overselling | Conditional atomic seat update | PostgreSQL simultaneous last-seat test | PASS (targeted integration) |
-| FE-01 | React SPA using HTML5/CSS3/Tailwind/React | React/Vite/Tailwind app | 7 frontend tests and production build pass | PASS (build/test); PARTIAL (E2E) |
-| FE-02 | Registration and login forms | Login/Register pages and auth context | Source review; no dedicated form component tests | PARTIAL |
-| FE-03 | Upcoming events dashboard | Events page and EventCard | EventCard test and build; manual workflow recorded | PARTIAL |
+| FE-01 | React SPA using HTML5/CSS3/Tailwind/React | React/Vite/Tailwind app | 9 frontend tests (including full route-level customer/admin journeys) and production build pass | PASS (build/test); PARTIAL (E2E) |
+| FE-02 | Registration and login forms | Login/Register pages and auth context | Customer route-level integration test covers registration and login with mocked API responses | PASS (route integration); PARTIAL (real-browser/backend E2E) |
+| FE-03 | Upcoming events dashboard | Events page and EventCard | Customer route-level integration test verifies event discovery/rendering; EventCard tests | PASS (route/component integration); PARTIAL (real-browser E2E) |
 | FE-04 | Search/filter events | Events page filters | Source implementation; full browser filter journey not automated | PARTIAL |
-| FE-05 | Booking button, quantity, disable sold-out/started | EventCard and booking modal | EventCard tests; backend booking tests | PASS (component/API); PARTIAL (full E2E) |
-| FE-06 | My Bookings and cancellation | Bookings page and API | Backend ownership/cancellation tests; manual workflow recorded | PARTIAL (full frontend E2E) |
-| FE-07 | Admin create/update/delete/add seats | Admin page and Events API | Full edit form, add-seat input, admin edit test; backend tests | PARTIAL (full browser E2E) |
+| FE-05 | Booking button, quantity, disable sold-out/started | EventCard and booking modal | Customer route-level integration test covers quantity selection and booking request; EventCard and backend tests | PASS (route/component integration); PARTIAL (real-browser E2E) |
+| FE-06 | My Bookings and cancellation | Bookings page and API | Customer route-level integration test covers booking history and cancellation with mocked API; backend ownership/cancellation tests | PASS (route integration/API); PARTIAL (real-browser E2E) |
+| FE-07 | Admin create/update/delete/add seats | Admin page and Events API | Admin route-level integration test covers event creation and full-detail editing; backend tests cover API mutations | PASS (create/edit route integration and API); PARTIAL (delete/add-seat real-browser journey) |
 | FE-08 | Visually appealing responsive design | Responsive CSS and screenshots PDF | Developer reports manually checking screenshot PDF; no viewport matrix | PARTIAL |
 | TDD-01 | Red-Green-Refactor pattern in commit history | Test sources and TDD evidence record | Original workflow is developer-reported; one new admin-edit Red-Green cycle is linked to actual CI runs | PARTIAL |
 | CODE-01 | Clean, readable, maintainable code | Backend/frontend source and docs | Source review and CI; full independent code-quality audit not run | PARTIAL |
@@ -55,11 +55,11 @@ Status definitions: **PASS** = implemented and verified; **PARTIAL** = implement
 
 ## Latest CI evidence
 
-https://github.com/nidhi9755/Assessment-/actions/runs/49109575843
+https://github.com/nidhi9755/Assessment-/actions/runs/49111065789
 
 - 33 backend tests passed.
 - PostgreSQL migration and 2 integration tests passed.
-- 7 frontend tests passed.
+- 9 frontend tests passed, including customer and admin route-level integration journeys (API mocked).
 - Frontend production build passed.
 
 See `docs/tdd-evidence.md`, `reports/security-review.md` and `reports/final_gap_analysis.md` for detailed qualifications.
