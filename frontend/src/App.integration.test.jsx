@@ -126,7 +126,7 @@ describe('full application journeys', () => {
     expect(api.getEvents().some((item) => item.name === 'New Admin Event')).toBe(true);
 
     const editButtons = screen.getAllByRole('button', { name: 'Edit' });
-    fireEvent.click(editButtons[0]);
+    fireEvent.click(editButtons[1]);
     fireEvent.change(screen.getByLabelText('Event code'), { target: { value: 'GATHER-UPDATED' } });
     fireEvent.change(screen.getByLabelText('Event name'), { target: { value: 'Gather Updated' } });
     fireEvent.change(screen.getByLabelText('Venue'), { target: { value: 'Updated Arena' } });
