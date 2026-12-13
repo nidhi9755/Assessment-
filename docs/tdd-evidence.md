@@ -30,7 +30,7 @@ This is a retrospective developer statement, not contemporaneous terminal eviden
 | Events | `backend/tests/test_events.py` | Admin creation, authorization, unique codes, upcoming list, search, seat addition, update/delete, timestamp normalization and validation |
 | Bookings | `backend/tests/test_bookings.py` | Booking, quantity validation, insufficient seats, past-event rejection, price snapshot, ownership, cancellation, seat restoration, sequential last-seat contention |
 | PostgreSQL integration | `backend/tests/test_postgres_integration.py` | Simultaneous last-seat booking and cancellation transaction rollback |
-| Frontend | `frontend/src/api/client.test.js`, `frontend/src/components/EventCard.test.jsx`, `frontend/src/pages/AdminPage.test.jsx` | API client behavior, event card booking availability, complete admin event-detail editing request |
+| Frontend | `frontend/src/api/client.test.js`, `frontend/src/components/EventCard.test.jsx`, `frontend/src/pages/AdminPage.test.jsx`, `frontend/src/App.integration.test.jsx` | API client behavior, event card booking availability, full admin event-detail editing request, customer registration/discovery/booking/cancellation journey, and admin sign-in/event creation/editing journey. App integration tests run in jsdom with mocked API responses; they are not real-browser/backend E2E tests |
 
 ## 4. New, directly verifiable Red-Green cycle: full admin event editing
 
