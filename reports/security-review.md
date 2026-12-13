@@ -20,7 +20,7 @@ Scope: Static review of the committed backend/frontend source, configuration exa
 | Browser token storage | Access token is stored in localStorage. | Known risk: an XSS vulnerability could expose the token. Consider secure HttpOnly/SameSite cookies and a corresponding CSRF design before production use. |
 | Rate limiting | No login/registration rate limiter or account lockout was found. | Not implemented; brute-force/credential-stuffing protection remains a hardening item. |
 | Browser security headers | A CSP and comprehensive security-header middleware were not found in the reviewed code. | Not implemented/verified. |
-| Dependency vulnerabilities | `npm ci` in the latest frontend CI job reported 9 dependency advisories (2 moderate, 5 high, 2 critical). | Advisories are detected; package-level triage and remediation are outstanding. |
+| Dependency vulnerabilities | The production-only audit (`npm audit --omit=dev`) in CI reports 0 advisories. The full development dependency tree reports 6 advisories (3 moderate, 1 high, 2 critical), including Vite/esbuild development-server advisories. Vite was upgraded to 6.4.5 and React Router to 7.18.7; the remaining development-tree advisories still need package-level triage. | Production-only dependency audit: PASS (0 advisories). Development dependency tree: PARTIAL (6 advisories remain). |
 | Logging and data exposure | No intentional password/token logging was identified in reviewed request paths. | Static inspection only; runtime logging configuration still needs deployment review. |
 
 ## Automated security-related evidence
@@ -33,7 +33,7 @@ Scope: Static review of the committed backend/frontend source, configuration exa
 - Only the booking owner can cancel; another user's booking history is not exposed.
 - PostgreSQL integration tests verify atomic seat allocation and cancellation rollback.
 
-Latest CI run: https://github.com/nidhi9755/Assessment-/actions/runs/49111065789
+Latest CI run: https://github.com/nidhi9755/Assessment-/actions/runs/49111893331
 
 ## Recommended hardening before production
 
